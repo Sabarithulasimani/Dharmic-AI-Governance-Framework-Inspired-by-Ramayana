@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dharmic AI Governance Framework | Ramayana Inspired</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lora:ital,wght@0,400;0,600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #8B0000;
+            /* Deep Red */
+            --secondary-color: #D4AF37;
+            /* Gold */
+            --accent-color: #F4A460;
+            /* Saffron */
+            --text-color: #333333;
+            --bg-color: rgba(253, 251, 247, 0.95);
+            /* Off-white warm with slight transparency */
+            --sidebar-bg: #1A1A1A;
+            --sidebar-text: #FDFBF7;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Lora', serif;
+            color: var(--text-color);
+            line-height: 1.6;
+            overflow-x: hidden;
+            /* Added background image for the entire body */
+            background-image: url('https://upload.wikimedia.org/wikipedia/commons/e/e6/Ramayana_Battle_Scene.jpg');
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+        }
+
+        /* Container to make text legible over background image */
+        .content-wrapper {
+            background-color: var(--bg-color);
+            /* The 0.95 opacity helps blend */
+            min-height: 100vh;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        .cinzel {
+            font-family: 'Cinzel', serif;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 1s ease-out forwards;
+            opacity: 0;
+        }
+
+        .delay-1 {
+            animation-delay: 0.2s;
+        }
+
+        .delay-2 {
+            animation-delay: 0.4s;
+        }
+
+        .delay-3 {
+            animation-delay: 0.6s;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: -280px;
+            top: 0;
+            width: 280px;
+            height: 100%;
+            background-color: var(--sidebar-bg);
+            color: var(--sidebar-text);
+            transition: left 0.3s ease;
+            z-index: 1000;
+            padding-top: 60px;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.5);
+            overflow-y: auto;
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        .sidebar a {
+            padding: 15px 25px;
+            text-decoration: none;
+            font-size: 1.1rem;
+            color: var(--sidebar-text);
+            display: block;
+            transition: 0.3s;
+            font-family: 'Cinzel', serif;
+        }
+
+        .sidebar a:hover {
+            background-color: var(--primary-color);
+            color: var(--secondary-color);
+        }
+
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+        }
+
+        .menu-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            font-size: 24px;
+            color: var(--secondary-color);
+            background: var(--primary-color);
+            border: none;
+            padding: 10px 15px;
+            cursor: pointer;
+            z-index: 1001;
+            border-radius: 5px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 24px;
+            color: #fff;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, rgba(139, 0, 0, 0.95), rgba(80, 0, 0, 0.95)), url('https://www.transparenttextures.com/patterns/stardust.png');
+            color: var(--secondary-color);
+            padding: 100px 20px 60px;
+            text-align: center;
+            border-bottom: 5px solid var(--secondary-color);
+        }
+
+        header h1 {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        header h3 {
+            color: #fff;
+            font-style: italic;
+            font-weight: normal;
+            margin-top: 15px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        section {
+            margin-bottom: 60px;
+            padding: 40px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        h2.section-title {
+            color: var(--primary-color);
+            font-size: 2.2rem;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+
+        h3 {
+            color: var(--primary-color);
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        h4 {
+            color: #555;
+            margin-top: 15px;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        p,
+        ul {
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        ul {
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        /* Quotes */
+        .hero-quote {
+            background: rgba(253, 251, 247, 1);
+            border-left: 5px solid var(--primary-color);
+            padding: 20px;
+            margin: 30px 0;
+            font-size: 1.2rem;
+            font-style: italic;
+            color: var(--primary-color);
+            font-weight: bold;
+            text-align: center;
+        }
+
+        /* Grids */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            border-radius: 10px;
+            padding: 25px;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(139, 0, 0, 0.1);
+            border-color: var(--primary-color);
+        }
+
+        .card i {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .card h4 {
+            margin-top: 0;
+            color: var(--primary-color);
+            font-family: 'Cinzel', serif;
+        }
+
+        /* Accordion */
+        .accordion-btn {
+            width: 100%;
+            padding: 18px;
+            text-align: left;
+            background: #fff;
+            border: 1px solid #ddd;
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: 0.3s;
+        }
+
+        .accordion-btn:hover {
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: 0.4s ease;
+            padding: 0 20px;
+            background: #fff;
+        }
+
+        .accordion-content.active {
+            max-height: 800px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            margin-top: -10px;
+            margin-bottom: 15px;
+        }
+
+        /* Mini Game Styles - Advanced Quiz */
+        .quiz-container {
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            border: 2px dashed var(--secondary-color);
+            text-align: center;
+            position: relative;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+        }
+
+        .score-board {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .quiz-options button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid var(--primary-color);
+            background: #FAFAFA;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: 0.3s;
+            font-family: 'Lora', serif;
+        }
+
+        .quiz-options button:hover:not(:disabled) {
+            background: var(--primary-color);
+            color: #fff;
+        }
+
+        .quiz-options button.correct {
+            background: #27ae60;
+            color: white;
+            border-color: #27ae60;
+        }
+
+        .quiz-options button.wrong {
+            background: #c0392b;
+            color: white;
+            border-color: #c0392b;
+        }
+
+        .quiz-result {
+            font-weight: bold;
+            margin-top: 15px;
+            font-size: 1.2rem;
+        }
+
+        .next-btn {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: var(--secondary-color);
+            color: #fff;
+            border: none;
+            font-size: 1.1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            display: none;
+            font-family: 'Cinzel', serif;
+        }
+
+        .leaderboard {
+            display: none;
+            margin-top: 20px;
+            text-align: left;
+            background: #FAFAFA;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--secondary-color);
+        }
+
+        .leaderboard h3 {
+            text-align: center;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 10px;
+        }
+
+        .leaderboard-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 15px;
+        }
+
+        .leaderboard-list li {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+        }
+
+        .leaderboard-list li span:last-child {
+            color: var(--primary-color);
+        }
+
+        /* Map and Travel Styles */
+        .map-container {
+            width: 100%;
+            height: 520px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 30px;
+            border: 3px solid var(--secondary-color);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        .leaflet-popup-content-wrapper {
+            border-radius: 10px;
+            border-top: 4px solid #8B0000;
+        }
+        .leaflet-popup-content h4 {
+            color: #8B0000;
+            font-family: 'Cinzel', serif;
+            margin: 0 0 6px 0;
+            font-size: 1rem;
+        }
+        .leaflet-popup-content .pop-num {
+            display: inline-block;
+            background: #8B0000;
+            color: #D4AF37;
+            font-family: 'Cinzel', serif;
+            font-size: 0.75rem;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 20px;
+            margin-bottom: 8px;
+        }
+        .leaflet-popup-content p {
+            margin: 0;
+            font-size: 0.88rem;
+            color: #444;
+            line-height: 1.5;
+        }
+
+        .travel-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .travel-card {
+            background-size: cover;
+            background-position: center;
+            border-radius: 10px;
+            height: 250px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: 0.3s;
+        }
+
+        .travel-card:hover {
+            transform: scale(1.03);
+        }
+
+        .travel-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.4) 50%, transparent 100%);
+        }
+
+        .travel-info {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            color: #fff;
+        }
+
+        .travel-info h4 {
+            color: var(--secondary-color);
+            margin: 0 0 5px 0;
+            font-family: 'Cinzel', serif;
+            font-size: 1.4rem;
+            text-shadow: 1px 1px 3px #000;
+        }
+
+        .travel-info p {
+            margin: 0;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            text-shadow: 1px 1px 2px #000;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--primary-color);
+            color: var(--secondary-color);
+            text-align: center;
+            padding: 50px 20px;
+        }
+
+        .footer-sanskrit {
+            font-family: 'Cinzel', serif;
+            font-size: 2rem;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2.2rem;
+            }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar Navigation -->
+    <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+    <div class="sidebar" id="sidebar">
+        <button class="close-btn" onclick="toggleSidebar()"><i class="fas fa-times"></i></button>
+        <a href="#home" onclick="toggleSidebar()"><i class="fas fa-home"></i> Home</a>
+        <a href="#abstract" onclick="toggleSidebar()"><i class="fas fa-book-open"></i> Abstract</a>
+        <a href="#intro" onclick="toggleSidebar()"><i class="fas fa-info-circle"></i> Introduction</a>
+        <a href="#theoretical" onclick="toggleSidebar()"><i class="fas fa-university"></i> Theoretical Foundation</a>
+        <a href="#characters" onclick="toggleSidebar()"><i class="fas fa-users"></i> Character Analysis</a>
+        <a href="#framework" onclick="toggleSidebar()"><i class="fas fa-sitemap"></i> DHA-RMA Framework</a>
+        <a href="#case" onclick="toggleSidebar()"><i class="fas fa-briefcase"></i> Case Study</a>
+        <a href="#alignment" onclick="toggleSidebar()"><i class="fas fa-handshake"></i> Alignment Section</a>
+        <a href="#conclusion" onclick="toggleSidebar()"><i class="fas fa-flag-checkered"></i> Conclusion</a>
+        <h4 style="color: var(--secondary-color); margin-top: 20px; padding-left: 25px; font-family: 'Cinzel', serif;">
+            Extras</h4>
+        <a href="#ramayana-story" onclick="toggleSidebar()"><i class="fas fa-scroll"></i> Ramayana Story</a>
+        <a href="#mini-games" onclick="toggleSidebar()"><i class="fas fa-gamepad"></i> Mini Games</a>
+        <a href="#travel-places" onclick="toggleSidebar()"><i class="fas fa-map-marked-alt"></i> Sacred Trails Map</a>
+    </div>
+
+    <!-- Wrapping main content to handle semi-transparent background over the main body image -->
+    <div class="content-wrapper" id="main-content">
+        <header id="home" class="fade-in-up">
+            <h1>Dharmic AI Governance</h1>
+            <h2 class="cinzel" style="color: var(--secondary-color); font-weight: 300; font-size: 1.8rem;">Framework
+            </h2>
+            <h3>Inspired by Ethical Leadership Principles from the Ramayana</h3>
+        </header>
+
+        <div class="container">
+
+            <!-- Abstract -->
+            <section id="abstract" class="fade-in-up delay-1">
+                <h2 class="section-title">Abstract</h2>
+                <p>Facial recognition, autonomous technology, and recommendation systems are some of the emerging AI
+                    technologies that are significantly influencing and changing the face of modern society. However,
+                    the misuse of AI has led to ethical issues such as bias, violation of privacy, misinformation, and
+                    lack of accountability. Conventional technological governance does not have moral and ethical
+                    foundations. Hence, there is a need for an ethical framework with robust moral foundations and
+                    technological development.</p>
+                <p>This mini project proposes a <strong>Dharmic AI Governance Framework</strong> inspired by leadership
+                    and ethical principles found in the Ramayana. The concept of <em>Dharma</em> (righteous duty)
+                    demonstrated by Sri Rama serves as the central guiding principle for responsible decision-making in
+                    artificial intelligence systems. Other characters such as Hanuman, Vibhishana, and Ravana provide
+                    valuable lessons regarding responsibility, ethical dissent, loyalty, and misuse of power.</p>
+                <p>This proposed framework encompasses ethical decision-making, accountability measures, sustainability
+                    aspects, and transparency principles for AI. It shows the importance of Dharmic values for the
+                    development of AI technologies.</p>
+                <p>This framework is used to address a current AI bias in recruitment tools, showing the power of
+                    ethical governance through Ramayana values to avoid the misuse of AI.</p>
+                <p>The study is in line with the <strong>Sustainable Development Goals (SDG-9 and SDG-16)</strong>. It
+                    is also in line with the focus of <strong>NEP 2020</strong> on value-based multidisciplinary
+                    education and Indian knowledge systems.</p>
+                <div class="hero-quote">
+                    “Technology Guided By Dharma Becomes Innovation For Humanity; Without Dharma, It Becomes Power
+                    Without Responsibility.”
+                </div>
+            </section>
+
+            <!-- Introduction -->
+            <section class="fade-in-up delay-1">
+                <h2 class="section-title">Introduction</h2>
+                <div class="accordion">
+                    <button class="accordion-btn">1. Background of AI Ethics <i
+                            class="fas fa-chevron-down"></i></button>
+                    <div class="accordion-content">
+                        <p><strong>Rapid development of AI & Ethical risks:</strong> The explosive growth of AI brings
+                            unprecedented capabilities but equally significant risks. Key examples include:</p>
+                        <ul>
+                            <li><strong>AI bias:</strong> Algorithms learning from biased historical data.</li>
+                            <li><strong>Privacy violations:</strong> Unconsented data harvesting.</li>
+                            <li><strong>Deepfake misinformation:</strong> AI-generated synthetic media undermining
+                                truth.</li>
+                            <li><strong>Surveillance systems:</strong> Mass monitoring threatening civil liberties.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Theoretical Foundation -->
+            <section id="theoretical" class="fade-in-up delay-1">
+                <h2 class="section-title">Theoretical Foundation</h2>
+                <div class="grid-2">
+                    <div>
+                        <h3>1. Dharma Philosophy</h3>
+                        <p>Dharma means righteousness, moral duty, and ethical responsibility. Sri Rama represents the
+                            ideal dharmic leadership.</p>
+
+                        <h3>2. Leadership Principles in Ramayana</h3>
+                        <ul>
+                            <li><strong>Rama:</strong> Ethical leadership</li>
+                            <li><strong>Hanuman:</strong> Devotion and execution</li>
+                            <li><strong>Vibhishana:</strong> Ethical dissent</li>
+                            <li><strong>Ravana:</strong> Misuse of power</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3>3. Rajaneeti Principles</h3>
+                        <p>Ancient governance principles emphasize justice, accountability, fairness, and
+                            responsibility. These principles are directly relevant for AI governance today.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Character Analysis -->
+            <section id="characters" class="fade-in-up delay-2">
+                <h2 class="section-title">Character / Concept Analysis</h2>
+                <div class="grid-4">
+                    <div class="card">
+                        <i class="fas fa-crown"></i>
+                        <h4>Sri Rama</h4>
+                        <p style="font-size: 0.9rem;"><strong>Context:</strong> Leader of Ayodhya, embodiment of
+                            Dharma.<br><strong>Values:</strong> Righteousness, fairness,
+                            responsibility.<br><strong>Lesson:</strong> Ethical decision making in AI.</p>
+                    </div>
+                    <div class="card">
+                        <i class="fas fa-gavel"></i>
+                        <h4>Hanuman</h4>
+                        <p style="font-size: 0.9rem;"><strong>Context:</strong> Mission to
+                            Lanka.<br><strong>Values:</strong> Dedication, intelligence, execution
+                            excellence.<br><strong>Lesson:</strong> Responsible execution of AI missions.</p>
+                    </div>
+                    <div class="card">
+                        <i class="fas fa-bullhorn"></i>
+                        <h4>Vibhishana</h4>
+                        <p style="font-size: 0.9rem;"><strong>Context:</strong> Opposed Ravana's
+                            actions.<br><strong>Values:</strong> Moral courage, ethical
+                            dissent.<br><strong>Lesson:</strong> Speak truth against unethical tech leadership.</p>
+                    </div>
+                    <div class="card">
+                        <i class="fas fa-fire-alt"></i>
+                        <h4>Ravana</h4>
+                        <p style="font-size: 0.9rem;"><strong>Context:</strong> Misused immense
+                            power.<br><strong>Values:</strong> Arrogance, abuse of
+                            knowledge.<br><strong>Lesson:</strong> Technology without ethics leads to destruction.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Proposed Framework Model -->
+            <section id="framework" class="fade-in-up delay-2">
+                <h2 class="section-title">Proposed Framework Model <span style="font-size:1rem;color:#777;">(CORE
+                        SECTION)</span></h2>
+                <h3 style="text-align:center; font-size: 2rem;">DHA-RMA AI Governance Model</h3>
+                <p style="text-align:center; font-style:italic; margin-bottom: 30px;">(Dharmic Holistic AI Responsible
+                    Management Architecture)</p>
+
+                <div
+                    style="background: rgba(253, 251, 247, 1); padding: 20px; border-left: 5px solid var(--secondary-color); margin-bottom: 20px;">
+                    <h4>Core Value: Dharma (Ethical Responsibility)</h4>
+                    <p>All AI systems must follow fairness, accountability, transparency, and responsibility.</p>
+                </div>
+            </section>
+
+            <!-- Conclusion -->
+            <section id="conclusion" class="fade-in-up delay-3">
+                <h2 class="section-title">Conclusion</h2>
+                <p>AI is powerful but dangerous without ethics. The Ramayana provides timeless leadership lessons that
+                    perfectly address this gap.</p>
+                <div
+                    style="background: rgba(212, 175, 55, 0.1); padding: 20px; border-left: 4px solid var(--secondary-color); margin-top: 20px;">
+                    <h4 style="margin-top:0;">Personal reflection:</h4>
+                    <p style="margin-bottom:0;">As a computer science student, it is critically important to design
+                        technology that benefits humanity while maintaining strict ethical responsibility.</p>
+                </div>
+            </section>
+
+            <!-- MORE OPTIONS SECTIONS -->
+
+            <!-- Ramayana Story Module -->
+            <section id="ramayana-story" class="fade-in-up delay-3">
+                <h2 class="section-title"><i class="fas fa-book-reader"></i> The Epic of Ramayana</h2>
+                <img src="https://imgs.search.brave.com/oH8HRLDldgPFXr1SrT1iY0iLiE9R7IPFaa92Agh06O0/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9tZWRp/YS5nZXR0eWltYWdl/cy5jb20vaWQvMTQ0/NjY2Mjg1MC9waG90/by9yYW1ha2llbi5q/cGc_cz02MTJ4NjEy/Jnc9MCZrPTIwJmM9/MFRJelZ3SDcxUndM/N2hSN0xWZDJBeE9P/RklkR2tzWmJiRE1f/R3Y5WGZGYz0"
+                    alt="Rama and Sita"
+                    style="width:100%; max-height: 400px; object-fit: cover; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.2);">
+                <p>The Ramayana is not just a mythological epic; it is a profound philosophical treatise on
+                    <em>Dharma</em> (duty/righteousness). It follows the journey of Lord Rama, the prince of Ayodhya,
+                    who is exiled to the forest for 14 years to honor his father's vow. Accompanied by his wife Sita and
+                    brother Lakshmana, his journey represents the ultimate adherence to duty over personal comfort.</p>
+                <p>When Sita is abducted by the powerful but arrogant king Ravana, Rama builds an alliance with the
+                    Vanara army, including the devoted Hanuman. The ensuing war is not just a battle of armies, but a
+                    cosmic conflict between righteousness (Rama) and unchecked ambition without ethics (Ravana). Rama's
+                    victory signifies the eternal triumph of Dharma.</p>
+            </section>
+
+            <!-- Advanced Mini Games -->
+            <section id="mini-games" class="fade-in-up">
+                <h2 class="section-title"><i class="fas fa-gamepad"></i> The Dharma Grand Quiz</h2>
+                <div class="quiz-container" id="quiz-block">
+                    <div class="quiz-header">
+                        <div style="text-align:left;">
+                            <span style="font-weight:bold; color:#777;">Question <span id="q-counter">1</span> of
+                                5</span>
+                        </div>
+                        <div class="score-board">
+                            Score: <span id="score-display">0</span>
+                        </div>
+                    </div>
+
+                    <h3 id="quiz-question">Loading question...</h3>
+                    <div class="quiz-options" id="quiz-options">
+                        <!-- Buttons injected via JS -->
+                    </div>
+                    <p id="quiz-result" class="quiz-result"></p>
+                    <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next Question <i
+                            class="fas fa-arrow-right"></i></button>
+
+                    <!-- Leaderboard Array -->
+                    <div class="leaderboard" id="leaderboard-section">
+                        <h3><i class="fas fa-trophy" style="color:var(--secondary-color);"></i> Leaderboard Rankings
+                        </h3>
+                        <p style="margin-top:10px; font-weight:bold; text-align:center;">Your Final Score: <span
+                                id="final-score" style="color:var(--primary-color);">0</span> out of 50</p>
+                        <ul class="leaderboard-list">
+                            <li><span>1. Scholar of Ayodhya</span> <span>50 pts</span></li>
+                            <li><span>2. Devotee Hanuman</span> <span>40 pts</span></li>
+                            <li id="user-rank" style="background:#fff3cd;"><span>3. You (Current Player)</span> <span
+                                    id="user-points">0 pts</span></li>
+                            <li><span>4. Truth Seeker</span> <span>20 pts</span></li>
+                            <li><span>5. Wanderer</span> <span>10 pts</span></li>
+                        </ul>
+                        <button onclick="resetQuiz()"
+                            style="margin-top:20px; padding:10px 20px; background:var(--primary-color); color:#fff; border:none; border-radius:5px; cursor:pointer;">Restart
+                            Quiz</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Travel Places & Interactive Map Map -->
+            <section id="travel-places" class="fade-in-up">
+                <h2 class="section-title"><i class="fas fa-map-marked-alt"></i> Sacred Ramayana Trails</h2>
+                <p style="margin-bottom: 25px;">Explore the geographical journey of Lord Rama. Below is an interactive
+                    map highlighting key locations of the epic, followed by details of the sacred sites.</p>
+
+                <!-- Interactive Leaflet Map -->
+                <div class="map-container" id="ramayana-map"></div>
+
+                <div class="travel-grid">
+                    <!-- High quality Ramayana Images added below -->
+                    <div class="travel-card"
+                        style="background-image: url('https://imgs.search.brave.com/p5Edu0rsQdslGU1VmxXMRrbrCA3bZc9SBOrq9ABvF_U/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9zN2Fw/MS5zY2VuZTcuY29t/L2lzL2ltYWdlL2lu/Y3JlZGlibGVpbmRp/YS9yYW0ta2ktcGFp/ZGktYXlvZGh5YS11/dHRhci1wcmFkZXNo/LWNpdHktYm9keT9x/bHQ9ODImdHM9MTcy/NjgyNDEyMjM2Ng');">
+                        <div class="travel-info">
+                            <h4>Ayodhya (Uttar Pradesh)</h4>
+                            <p>The glorious birthplace of Rama and the capital of the Ikshvaku dynasty. The foundation
+                                of his Dharmic kingdom started here.</p>
+                        </div>
+                    </div>
+                    <div class="travel-card"
+                        style="background-image: url('https://imgs.search.brave.com/GemKaLJyC7GgE5oqRSfyvAKV-LyU_VO4zpIySMQ49aU/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9pbWFn/ZXMudHJhdmVsYW5k/bGVpc3VyZWFzaWEu/Y29tL3dwLWNvbnRl/bnQvdXBsb2Fkcy9z/aXRlcy8yLzIwMjUv/MDMvMDUxMTU0MjMv/cGxhY2VzLXRvLXZp/c2l0LWluLUNoaXRy/YWtvb3QtSmFuYWtp/LUt1bmQuanBn');">
+                        <div class="travel-info">
+                            <h4>Chitrakoot (Madhya Pradesh)</h4>
+                            <p>The peaceful forest retreat where Rama, Sita, and Lakshmana spent 11 years of their exile
+                                in harmony, an example of sustainable devotion.</p>
+                        </div>
+                    </div>
+                    <div class="travel-card"
+                        style="background-image: url('https://imgs.search.brave.com/QNTvDyworhnvbhrbQ21P_A2-wnw0HUIMAxFpWUbBDGg/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly93d3cu/cm9iaW5hZ2UuY29t/L3dwLWNvbnRlbnQv/dXBsb2Fkcy8yMDIx/LzExL2hhbXBpLmpw/Zw');">
+                        <div class="travel-info">
+                            <h4>Kishkindha (Hampi, Karnataka)</h4>
+                            <p>The majestic monkey kingdom where Rama met Hanuman and forged the pivotal alliance with
+                                Sugriva to search for Sita.</p>
+                        </div>
+                    </div>
+                    <div class="travel-card"
+                        style="background-image: url('https://imgs.search.brave.com/S2JKiJNsF8g5sHFU6RCRncwAFZ1H3I_ZSA0uknxl--Y/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9yYW1l/c2h3YXJhbXRvdXJp/c20uY28uaW4vaW1h/Z2VzL3YyL3BsYWNl/cy10by12aXNpdC9y/YW1hLXNldHUtYWRh/bS1zLWJyaWRnZS1y/YW1lc2h3YXJhbS10/b3VyaXNtLWhlYWRl/ci5qcGc');">
+                        <div class="travel-info">
+                            <h4>Rama Setu (Tamil Nadu / Sri Lanka)</h4>
+                            <p>The legendary bridge built across the ocean by the Vanara army to reach Lanka. A
+                                masterpiece of execution and engineering.</p>
+                        </div>
+                    </div>
+                    <div class="travel-card"
+                        style="background-image: url('https://imgs.search.brave.com/__qRAj9uRnA3wrbFWgTyAN1kR7oVTUaYz_F0frXhu7U/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9ub21h/ZHNhaWthdC5jb20v/d3AtY29udGVudC91/cGxvYWRzLzIwMjQv/MTAvUmF2YW5hLVBh/bGFjZS1pbi1Tcmkt/TGFua2EtNTg1eDUz/My5qcGc');">
+                        <div class="travel-info">
+                            <h4>Lanka (Sri Lanka)</h4>
+                            <p>The opulent fortress of Ravana; the site of the great war and the ultimate victory of
+                                Dharma over adharma.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <footer>
+            <div class="footer-sanskrit">"Dharmo rakṣati rakṣitaḥ"</div>
+            <p style="font-size: 1.2rem; margin-bottom: 20px;">Dharma protects those who protect it.</p>
+            <p style="font-size: 0.9rem; opacity: 0.8;">Mini Project – Leadership Lessons from Ramayana | Course Code:
+                22ADM211</p>
+            <p style="font-size: 0.8rem; margin-top: 10px;">Created with value-based multidisciplinary approach aligning
+                with NEP 2020</p>
+        </footer>
+    </div> <!-- End content-wrapper -->
+
+    <script>
+        // Sidebar Toggle
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.querySelector('.sidebar-overlay').classList.toggle('active');
+        }
+
+        // Accordion Logic
+        document.querySelectorAll('.accordion-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                this.classList.toggle('active');
+                const content = this.nextElementSibling;
+                const icon = this.querySelector('.fa-chevron-down, .fa-chevron-up');
+
+                if (content.classList.contains('active')) {
+                    content.classList.remove('active');
+                    if (icon) { icon.classList.replace('fa-chevron-up', 'fa-chevron-down'); }
+                } else {
+                    document.querySelectorAll('.accordion-content').forEach(c => c.classList.remove('active'));
+                    document.querySelectorAll('.accordion-btn i').forEach(i => i.classList.replace('fa-chevron-up', 'fa-chevron-down'));
+
+                    content.classList.add('active');
+                    if (icon) { icon.classList.replace('fa-chevron-down', 'fa-chevron-up'); }
+                }
+            });
+        });
+
+        // Scroll Animations
+        const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animationPlayState = 'running';
+                    obs.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.fade-in-up').forEach(el => {
+            el.style.animationPlayState = 'paused';
+            observer.observe(el);
+        });
+
+        // Advanced Quiz Logic
+        const questions = [
+            {
+                question: "Which character represents 'Ethical Dissent' and the courage to speak against unethical leadership?",
+                options: ["A. Sri Rama", "B. Vibhishana", "C. Hanuman", "D. Ravana"],
+                correctIndex: 1, // B
+                points: 10,
+                explanation: "Vibhishana dissented against his own brother Ravana because Ravana's actions were unethical."
+            },
+            {
+                question: "If Lord Rama represents Ethical Leadership in AI, what does Ravana symbolize according to the framework?",
+                options: ["A. Data Privacy", "B. Dedicated Execution", "C. Open Source Democracy", "D. Misuse of Power & Hubris"],
+                correctIndex: 3, // D
+                points: 10,
+                explanation: "Ravana represents the dangers of immense power and intellect when decoupled from ethics."
+            },
+            {
+                question: "Which Dharmic concept fundamentally translates to 'Fairness, Accountability, and Responsibility' in AI Governance?",
+                options: ["A. Moksha", "B. Dharma", "C. Maya", "D. Artha"],
+                correctIndex: 1, // B
+                points: 10,
+                explanation: "Dharma establishes the moral law and duty that holds society together."
+            },
+            {
+                question: "Which character in the Ramayana is paired with the concept of 'Responsible Execution'?",
+                options: ["A. Sugriva", "B. Jatayu", "C. Hanuman", "D. Lakshmana"],
+                correctIndex: 2, // C
+                points: 10,
+                explanation: "Hanuman signifies perfect execution of tasks with utmost devotion and zero ego."
+            },
+            {
+                question: "Which of these is NOT a step in the Implementation Process of the DHA-RMA framework?",
+                options: ["A. Ethical Design", "B. Profit Maximization", "C. Risk Assessment", "D. Continuous Evaluation"],
+                correctIndex: 1, // B
+                points: 10,
+                explanation: "Profit Maximization is not part of this ethical framework; the focus is on mitigating risk and harm."
+            }
+        ];
+
+        let currentQIndex = 0;
+        let userScore = 0;
+
+        const questionEl = document.getElementById('quiz-question');
+        const optionsEl = document.getElementById('quiz-options');
+        const resultEl = document.getElementById('quiz-result');
+        const scoreDisplay = document.getElementById('score-display');
+        const qCounter = document.getElementById('q-counter');
+        const nextBtn = document.getElementById('next-btn');
+        const leaderboardSection = document.getElementById('leaderboard-section');
+
+        function loadQuestion() {
+            resultEl.innerText = "";
+            nextBtn.style.display = "none";
+            const currentQ = questions[currentQIndex];
+
+            qCounter.innerText = currentQIndex + 1;
+            questionEl.innerText = currentQ.question;
+
+            optionsEl.innerHTML = "";
+            currentQ.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(index, btn);
+                optionsEl.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIndex, clickedBtn) {
+            const currentQ = questions[currentQIndex];
+            const buttons = optionsEl.querySelectorAll('button');
+
+            // Disable all buttons
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (selectedIndex === currentQ.correctIndex) {
+                clickedBtn.classList.add('correct');
+                userScore += currentQ.points;
+                scoreDisplay.innerText = userScore;
+                resultEl.innerHTML = `<i class="fas fa-check-circle" style="color:#27ae60;"></i> Correct! +10 Points. <br><span style="font-size:0.9rem; font-weight:normal;">${currentQ.explanation}</span>`;
+                resultEl.style.color = "#27ae60";
+            } else {
+                clickedBtn.classList.add('wrong');
+                // Highlight correct answer
+                buttons[currentQ.correctIndex].classList.add('correct');
+                resultEl.innerHTML = `<i class="fas fa-times-circle" style="color:#c0392b;"></i> Incorrect! +0 Points. <br><span style="font-size:0.9rem; font-weight:normal;">${currentQ.explanation}</span>`;
+                resultEl.style.color = "#c0392b";
+            }
+
+            nextBtn.style.display = "inline-block";
+        }
+
+        function nextQuestion() {
+            currentQIndex++;
+            if (currentQIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showLeaderboard();
+            }
+        }
+
+        function showLeaderboard() {
+            questionEl.style.display = "none";
+            optionsEl.style.display = "none";
+            resultEl.style.display = "none";
+            nextBtn.style.display = "none";
+            document.querySelector('.quiz-header').style.display = "none";
+
+            leaderboardSection.style.display = "block";
+            document.getElementById('final-score').innerText = userScore;
+            document.getElementById('user-points').innerText = userScore + " pts";
+        }
+
+        function resetQuiz() {
+            currentQIndex = 0;
+            userScore = 0;
+            scoreDisplay.innerText = userScore;
+
+            questionEl.style.display = "block";
+            optionsEl.style.display = "block";
+            resultEl.style.display = "block";
+            document.querySelector('.quiz-header').style.display = "flex";
+            leaderboardSection.style.display = "none";
+
+            loadQuestion();
+        }
+
+        // Initialize quiz
+        loadQuestion();
+
+        // ── Interactive Ramayana Map (Leaflet.js) ──────────────────────────
+        const ramayanaMap = L.map('ramayana-map', { zoomControl: true }).setView([20.5, 80.5], 4);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+            maxZoom: 18
+        }).addTo(ramayanaMap);
+
+        // Custom maroon SVG icon factory
+        function maroonIcon(num) {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 56" width="36" height="50">
+              <path d="M20 0C8.95 0 0 8.95 0 20c0 15 20 36 20 36s20-21 20-36C40 8.95 31.05 0 20 0z" fill="#8B0000" stroke="#D4AF37" stroke-width="2"/>
+              <circle cx="20" cy="20" r="11" fill="#D4AF37"/>
+              <text x="20" y="25" text-anchor="middle" font-size="12" font-weight="bold" font-family="serif" fill="#8B0000">${num}<\/text>
+            <\/svg>`;
+            return L.divIcon({
+                className: '',
+                html: svg,
+                iconSize: [36, 50],
+                iconAnchor: [18, 50],
+                popupAnchor: [0, -52]
+            });
+        }
+
+        const sacredSites = [
+            {
+                num: 1, name: "Ayodhya", region: "Uttar Pradesh, India",
+                lat: 26.7922, lng: 82.1998,
+                desc: "Birthplace of Lord Rama. The glorious capital of the Ikshvaku dynasty where Rama began his divine journey."
+            },
+            {
+                num: 2, name: "Janakpur", region: "Nepal",
+                lat: 26.7288, lng: 85.9253,
+                desc: "Birthplace of Goddess Sita, daughter of King Janaka. The site of the Swayamvara where Rama broke Lord Shiva's bow."
+            },
+            {
+                num: 3, name: "Prayagraj (Allahabad)", region: "Uttar Pradesh, India",
+                lat: 25.4358, lng: 81.8463,
+                desc: "Triveni Sangam — where Rama arrived at the hermitage of Sage Bharadwaj at the sacred confluence of Ganga, Yamuna, and Saraswati."
+            },
+            {
+                num: 4, name: "Chitrakoot", region: "Madhya Pradesh, India",
+                lat: 25.2027, lng: 80.8814,
+                desc: "The peaceful forest retreat where Rama, Sita, and Lakshmana built a humble abode and spent 11 years of their 14-year exile."
+            },
+            {
+                num: 5, name: "Nashik (Panchavati)", region: "Maharashtra, India",
+                lat: 20.0063, lng: 73.7906,
+                desc: "Where Lakshmana cut off the nose (Nasika) of Surpanakha, Ravana's sister, after she tried to harm Sita. This act set off the chain of events leading to Sita's abduction."
+            },
+            {
+                num: 6, name: "Dandakaranya", region: "Central India",
+                lat: 20.5, lng: 81.5,
+                desc: "The vast ancient forest of Dandaka where Lord Rama spent a significant portion of his 14-year exile, protecting sages from demons."
+            },
+            {
+                num: 7, name: "Panchvati", region: "Maharashtra, India",
+                lat: 19.9975, lng: 73.7898,
+                desc: "The five-banyan-tree hermitage within Nashik where Rama stayed during exile. Here the golden deer (Marica) lured Rama away, enabling Ravana's treachery."
+            },
+            {
+                num: 8, name: "Rameshwaram", region: "Tamil Nadu, India",
+                lat: 9.2881, lng: 79.3129,
+                desc: "Where Lord Rama worshipped Shiva before crossing to Lanka, and the Vanara army constructed the legendary Ram Setu (Adam's Bridge) across the ocean."
+            },
+            {
+                num: 9, name: "Ashok Vatika", region: "Sri Lanka",
+                lat: 6.8670, lng: 80.6550,
+                desc: "The sacred garden in Lanka where Ravana imprisoned Goddess Sita. Here Hanuman found Sita and delivered Rama's message, giving her hope."
+            },
+            {
+                num: 10, name: "Hampi (Kishkindha)", region: "Karnataka, India",
+                lat: 15.3350, lng: 76.4600,
+                desc: "The ancient Vanara kingdom where Rama met Hanuman and Sugriva, forged a powerful alliance, and led the Monkey Army southward to rescue Sita."
+            },
+            {
+                num: 11, name: "Shringverpur", region: "Uttar Pradesh, India",
+                lat: 25.6500, lng: 81.7200,
+                desc: "The first halt on Rama's exile journey. Guha, the Nishada king and devoted friend of Rama, welcomed him here on the banks of the Ganga."
+            },
+            {
+                num: 12, name: "Buxar", region: "Bihar, India",
+                lat: 25.5660, lng: 83.9770,
+                desc: "The ashram of Sage Vishwamitra where young Rama and Lakshmana were trained and protected sages from demons Tataka, Subahu, and Maricha."
+            },
+            {
+                num: 13, name: "Sitamarhi", region: "Bihar, India",
+                lat: 26.5919, lng: 85.4782,
+                desc: "Believed to be the birthplace of Goddess Sita, who emerged from the earth when King Janaka ploughed this sacred ground during a ritual."
+            },
+            {
+                num: 14, name: "Lepakshi", region: "Andhra Pradesh, India",
+                lat: 13.8027, lng: 77.6082,
+                desc: "Where the wounded eagle Jatayu fell after his heroic battle with Ravana while trying to rescue Goddess Sita. Rama consoled the dying Jatayu here."
+            },
+            {
+                num: 15, name: "Kishkindha", region: "Karnataka, India",
+                lat: 15.1394, lng: 76.4745,
+                desc: "The Vanara kingdom ruled by Sugriva after Rama slew Vali. From here the great Vanara army was assembled and dispatched in all directions to search for Sita."
+            },
+            {
+                num: 16, name: "Anjanadri Hill", region: "Karnataka, India",
+                lat: 15.1440, lng: 76.4600,
+                desc: "The sacred hilltop birthplace of Lord Hanuman (son of Anjana), situated near Kishkindha. Pilgrims climb this hill to visit the Hanuman temple at its peak."
+            },
+            {
+                num: 17, name: "Talakaveri", region: "Karnataka, India",
+                lat: 12.3870, lng: 75.4940,
+                desc: "The origin of the river Kaveri in the Brahmagiri hills, considered sacred in the Ramayana tradition. Sage Agastya's hermitage associated with this region."
+            },
+            {
+                num: 18, name: "Nuwara Eliya / Seetha Eliya", region: "Sri Lanka",
+                lat: 6.9497, lng: 80.7891,
+                desc: "The highland region in Sri Lanka believed to be part of Ravana's kingdom where Goddess Sita was held captive in Ashoka Vatika. Seetha Amman Temple stands here today."
+            }
+        ];
+
+        sacredSites.forEach(site => {
+            const marker = L.marker([site.lat, site.lng], { icon: maroonIcon(site.num) }).addTo(ramayanaMap);
+            marker.bindPopup(`
+                <span class="pop-num">Stop ${site.num}</span>
+                <h4>${site.name}</h4>
+                <p><strong style="color:#8B0000">${site.region}</strong></p>
+                <p style="margin-top:6px;">${site.desc}</p>
+            `, { maxWidth: 260 });
+        });
+        // ──────────────────────────────────────────────────────────────────
+    </script>
+</body>
+
+</html>
